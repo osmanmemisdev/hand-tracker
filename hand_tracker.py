@@ -1,12 +1,13 @@
 # ============================================================
 # ✋ AI HAND TRACKER PRO v2.2 (+ SUNUM KONTROLU)
-# Osman Memis - Pamukkale Uni. BM
+# Osman MEMİŞ - Pamukkale Uni. BM
 # ============================================================
 # v2.2 Yenilikler:
 #   - SUNUM MODU: El hareketleriyle slayt kontrolu
 #   - Swipe algilama (saga/sola kaydirma)
 #   - Lazer pointer modu
 #   - Sunum istatistikleri (sure, slayt sayisi)
+#   - SIYAH EKRAN MODU: 'b' tusu ile arkaplani gizleme
 # Onceki:
 #   - FPS FIX: Dusuk cozunurluk + hafif model + frame atlama
 #   - JEST FIX: Parmak tabanli guvenilir jest algilama
@@ -343,7 +344,7 @@ def yazi(frame, text, pos, size=0.6, color=(255, 255, 255), thick=2):
 def main():
     print("=" * 50)
     print("  AI HAND TRACKER PRO v2.1 (OPTIMIZED)")
-    print("  Osman Memis - Pamukkale Uni. BM")
+    print("  Osman MEMİŞ - Pamukkale Uni. BM")
     print("=" * 50)
 
     cap = cv2.VideoCapture(0)
@@ -376,10 +377,12 @@ def main():
     mod = 0
     prev_time = time.time()
     click_bekleme = 0
+    siyah_ekran_modu = False  # --- EKLENEN DEGISKEN ---
 
     print("\nKontroller:")
     print("  m = Mod (Normal/Drawing/Volume/Sunum)")
     print("  p = Direkt sunum moduna gec")
+    print("  b = Arka plani siyah yap / kamerayi goster")
     print("  r = Renk | e = Silgi | c = Temizle | s = Kaydet")
     print("  +/- = Kalinlik | q = Cikis")
     print("=" * 50)
@@ -393,7 +396,14 @@ def main():
             frame = cv2.flip(frame, 1)
             h, w = frame.shape[:2]
 
+            # 1. MediaPipe arka planda islesin
             tracker.process(frame)
+
+            # --- EKLENEN KISIM: Eger siyah ekran aciksa frame'i tamamen siyaha boya ---
+            if siyah_ekran_modu:
+                frame = np.zeros_like(frame)
+
+            # 2. Cizimler siyah ekranin veya kameranin ustune yapilir
             tracker.draw(frame)
             pos = tracker.get_positions(frame)
 
@@ -572,10 +582,10 @@ def main():
             cv2.rectangle(overlay2, (0, h - 30), (w, h), (20, 20, 20), -1)
             cv2.addWeighted(overlay2, 0.6, frame, 0.4, 0, frame)
 
-            cv2.putText(frame, "q:Cik m:Mod p:Sunum r:Renk e:Silgi c:Temizle s:Kaydet",
-                        (8, h - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.33, (160, 160, 160), 1)
-            cv2.putText(frame, "Osman Memis - PAU BM",
-                        (w - 170, h - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.33, (100, 100, 100), 1)
+            cv2.putText(frame, "q:Cik m:Mod p:Sunum b:Arkaplan r:Renk e:Silgi c:Temizle s:Kaydet",
+                        (8, h - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.32, (160, 160, 160), 1)
+            cv2.putText(frame, "Osman MEMIS - PAU BM",
+                        (w - 220, h - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.33, (100, 100, 100), 1)
 
             cv2.imshow("AI Hand Tracker PRO v2.2", frame)
 
@@ -595,6 +605,9 @@ def main():
                 pres.toplam_ileri = 0
                 pres.toplam_geri = 0
                 print("[SUNUM] Sunum modu aktif! Saga/sola kaydir.")
+            elif key == ord('b'):  # --- EKLENEN TUS FONKSIYONU ---
+                siyah_ekran_modu = not siyah_ekran_modu
+                print(f"[ARKA PLAN] {'SIYAH' if siyah_ekran_modu else 'KAMERA'}")
             elif key == ord('r'):
                 drawer.renk_degistir()
                 print(f"[RENK] {drawer.renk_adi}")
@@ -624,3 +637,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
